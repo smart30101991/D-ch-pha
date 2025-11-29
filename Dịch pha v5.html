@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- TIÊU ĐỀ ĐƯỢC CẬP NHẬT -->
+    <title>Hỗ trợ Dinh dưỡng Sơ sinh (PN/EN) v9 - Smart Protein Balance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Sử dụng font Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold text-blue-800">Bảng tính Hỗ trợ Dinh dưỡng Sơ sinh (PN/EN)</h1>
+            <p class="text-lg text-gray-600">Công cụ tính toán kết hợp Nuôi ăn Tĩnh mạch (PN) và Tiêu hóa (EN) dựa trên phác đồ an toàn.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-2 space-y-6">
+                <!-- 1. THÔNG TIN BỆNH NHÂN -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">1. Thông tin Bệnh nhân</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="weight" class="block text-sm font-medium text-gray-700">Cân nặng (kg)</label>
+                            <input type="number" id="weight" step="0.1" value="1.5" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="patientType" class="block text-sm font-medium text-gray-700">Đối tượng</label>
+                            <select id="patientType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="preterm">Sinh non</option>
+                                <option value="term">Sinh đủ tháng</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ivLine" class="block text-sm font-medium text-gray-700">Đường truyền</label>
+                            <select id="ivLine" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="peripheral">Tĩnh mạch Ngoại vi</option>
+                                <option value="central">Tĩnh mạch Trung tâm</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. MỤC TIÊU DINH DƯỠNG -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">2. Mục tiêu Dinh dưỡng</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label for="targetFluid" class="block text-sm font-bold text-blue-700">TỔNG Dịch (ml/kg)</label>
+                            <input type="number" id="targetFluid" value="120" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-blue-50">
+                        </div>
+                        <div>
+                            <label for="targetEnergy" class="block text-sm font-bold text-gray-700">Năng lượng TỔNG (kcal/kg)</label>
+                            <input type="number" id="targetEnergy" value="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="targetProtein" class="block text-sm font-bold text-gray-700">Protein TỔNG (g/kg)</label>
+                            <input type="number" id="targetProtein" step="0.1" value="3.0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            
+                            <!-- CHECKBOX AUTO ADJUST GROUP -->
+                            <div class="mt-2 space-y-1">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="autoAdjustProtein" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" checked>
+                                    <label for="autoAdjustProtein" class="ml-2 text-xs font-medium text-blue-700 cursor-pointer">
+                                        Đảm bảo NPE/Pro ≥ 25:1
+                                    </label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="autoAdjustAA" class="h-4 w-4 text-red-600 border-gray-300 rounded focus:ring-red-500" checked>
+                                    <label for="autoAdjustAA" class="ml-2 text-xs font-medium text-red-700 cursor-pointer">
+                                        Giới hạn AA ≤ 2% (Ngoại vi)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lipid -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-bold text-yellow-800">Cài đặt Lipid</label>
+                            <select id="lipidMode" class="text-sm border-yellow-300 rounded-md shadow-sm focus:border-yellow-500 focus:ring-yellow-500 bg-white">
+                                <option value="target_total">🎯 Nhập Mục tiêu TỔNG</option>
+                                <option value="fixed_pn">💉 Nhập Liều Dịch pha (PN)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div id="divInputLipidTotal">
+                                <label for="targetLipid" class="block text-xs font-medium text-gray-600 mb-1">Mục tiêu Lipid TỔNG (g/kg)</label>
+                                <input type="number" id="targetLipid" step="0.1" value="3.0" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500">
+                            </div>
+                            
+                            <div id="divInputLipidPN" class="hidden">
+                                <label for="fixedPnLipid" class="block text-xs font-medium text-gray-600 mb-1">Liều Lipid DỊCH PHA (g/kg)</label>
+                                <input type="number" id="fixedPnLipid" step="0.1" value="1.0" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 bg-white">
+                            </div>
+
+                            <div class="bg-white bg-opacity-60 p-2 rounded border border-yellow-100 flex flex-col justify-center">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-500">Từ EN (Sữa):</span>
+                                    <span id="dispEnLipid" class="font-bold text-gray-700">0 g/kg</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-500" id="lblDispCalculated">... :</span>
+                                    <span id="dispCalculatedLipid" class="font-bold text-blue-600">0 g/kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. NUÔI ĂN TIÊU HÓA (EN) -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">3. Nuôi ăn Tiêu hóa (EN)</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="milkType" class="block text-sm font-medium text-gray-700">Loại sữa</label>
+                            <select id="milkType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="HM_PRE">Sữa mẹ - Sinh non</option>
+                                <option value="HM_TERM">Sữa mẹ - Đủ tháng</option>
+                                <option value="S1">Sữa công thức - Đủ tháng (S1)</option>
+                                <option value="SN" selected>Sữa công thức - Sinh non (SN)</option>
+                                <option value="SDB">Sữa đặc biệt (SDB)</option>
+                                <option value="STP">Sữa thủy phân (STP)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="enVolume" class="block text-sm font-medium text-gray-700">Thể tích EN (ml/kg/ngày)</label>
+                            <input type="number" id="enVolume" value="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. ĐIỆN GIẢI -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">4. Mục tiêu Điện giải TỔNG (EN + PN)</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label for="targetNa" class="block text-sm font-medium text-gray-700">Natri (mEq/kg)</label>
+                            <input type="number" id="targetNa" step="0.1" value="2.0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="targetK" class="block text-sm font-medium text-gray-700">Kali (mEq/kg)</label>
+                            <input type="number" id="targetK" step="0.1" value="1.0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="targetCa" class="block text-sm font-medium text-gray-700">Calci (mEq/kg)</label>
+                            <input type="number" id="targetCa" step="0.1" value="1.5" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="targetP" class="block text-sm font-medium text-gray-700">Phospho (mmol/kg)</label>
+                            <input type="number" id="targetP" step="0.1" value="1.0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="calculateBtn" class="w-full text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 py-3 px-6 rounded-lg shadow-md transition duration-200">
+                    Tính toán Thành phần Dinh dưỡng
+                </button>
+            </div>
+
+            <div class="lg:col-span-1 space-y-6">
+                <!-- CẢNH BÁO -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Cảnh báo An toàn</h2>
+                    <div id="alertsContainer" class="space-y-2">
+                        <p class="text-gray-500">Chưa có cảnh báo.</p>
+                        </div>
+                </div>
+
+                <!-- TỔNG KẾT -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Tổng kết Dinh dưỡng (Đạt được)</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Tổng dịch:</span>
+                            <span id="resTotalFluid" class="font-bold text-lg text-blue-700">0 ml/kg/ngày</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Tổng Năng lượng:</span>
+                            <span id="resTotalEnergy" class="font-bold text-lg text-blue-700">0 kcal/kg/ngày</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Tổng Protein:</span>
+                            <span id="resTotalProtein" class="font-bold text-lg text-blue-700">0 g/kg/ngày</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Tổng Lipid:</span>
+                            <span id="resTotalLipid" class="font-bold text-lg text-blue-700">0 g/kg/ngày</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">GIR:</span>
+                            <span id="resGIR" class="font-bold text-lg text-red-600">0 mg/kg/phút</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Nồng độ Dextrose:</span>
+                            <span id="resDextroseConc" class="font-bold text-lg text-red-600">0 %</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">Nồng độ AA:</span>
+                            <span id="resAAConc" class="font-bold text-lg text-gray-600">0 %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THÀNH PHẦN PHA -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Thành phần Pha (cho 24h)</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center bg-blue-50 p-2 rounded-md">
+                            <span class="font-bold text-blue-800">Tổng dịch pha (Không Lipid):</span>
+                            <span id="resPnTotalVolume" class="font-bold text-lg text-blue-800">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Amino Acid 6.5%:</span>
+                            <span id="resAminoAcidML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Dextrose 10%:</span>
+                            <span id="resDextrose10ML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Dextrose 30%:</span>
+                            <span id="resDextrose30ML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Natri Clorua 10%:</span>
+                            <span id="resNaML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Kali Clorua 10%:</span>
+                            <span id="resKML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Calci Gluconate 10%:</span>
+                            <span id="resCaML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Phosphorus Aguettant:</span>
+                            <span id="resPML" class="font-medium text-gray-900">0 ml</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t">
+                        <h3 class="font-semibold text-gray-800 mb-2">Truyền Lipid (Riêng)</h3>
+                        <div class="flex justify-between items-center bg-yellow-50 p-2 rounded-md">
+                            <span class="font-bold text-yellow-800">Lipid 20%:</span>
+                            <span id="resLipidML_sep" class="font-bold text-lg text-yellow-800">0 ml</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t">
+                        <h3 class="font-semibold text-gray-800 mb-2">Tốc độ truyền (24h)</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Tốc độ Dịch pha:</span>
+                            <span id="resRateSolution" class="font-medium text-gray-900">0 ml/giờ</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Tốc độ Lipid 20%:</span>
+                            <span id="resRateLipid" class="font-medium text-gray-900">0 ml/giờ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BẢNG PHÂN TÍCH -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Phân tích Chi tiết (Đơn vị /kg)</h2>
+                    <table class="w-full text-left table-fixed text-sm">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-2 font-medium text-gray-600 w-1/3">Thành phần</th>
+                                <th class="p-2 font-medium text-gray-600 text-center">EN</th>
+                                <th class="p-2 font-medium text-gray-600 text-center">PN</th>
+                                <th class="p-2 font-medium text-gray-600 text-center">Tổng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-2 font-medium">Năng lượng (kcal)</td>
+                                <td class="p-2 text-center" id="sumEnKcal">0</td>
+                                <td class="p-2 text-center" id="sumPnKcal">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalKcal">0</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-2 font-medium">Protein (g)</td>
+                                <td class="p-2 text-center" id="sumEnProtein">0</td>
+                                <td class="p-2 text-center" id="sumPnProtein">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalProtein">0</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">Lipid (g)</td>
+                                <td class="p-2 text-center" id="sumEnLipid">0</td>
+                                <td class="p-2 text-center" id="sumPnLipid">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalLipid_g">0</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-2 font-medium">Dextrose (g)</td>
+                                <td class="p-2 text-center" id="sumEnDextrose">0</td>
+                                <td class="p-2 text-center" id="sumPnDextrose">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalDextrose">0</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">Tỷ lệ NPE/Pro</td>
+                                <td class="p-2 text-center" id="sumEnRatio">0</td>
+                                <td class="p-2 text-center" id="sumPnRatio">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalRatio">0</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-2 font-medium">Natri (mEq)</td>
+                                <td class="p-2 text-center" id="sumEnNa">0</td>
+                                <td class="p-2 text-center" id="sumPnNa">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalNa">0</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">Kali (mEq)</td>
+                                <td class="p-2 text-center" id="sumEnK">0</td>
+                                <td class="p-2 text-center" id="sumPnK">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalK">0</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-2 font-medium">Calci (mEq)*</td>
+                                <td class="p-2 text-center" id="sumEnCa">0</td>
+                                <td class="p-2 text-center" id="sumPnCa">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalCa">0</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">Phospho (mmol)*</td>
+                                <td class="p-2 text-center" id="sumEnP">0</td>
+                                <td class="p-2 text-center" id="sumPnP">0</td>
+                                <td class="p-2 font-bold text-center" id="sumTotalP">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-xs text-gray-500 mt-2 italic">*Calci/Phospho từ EN đã tính hệ số hấp thu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- HẰNG SỐ ---
+        const STOCK_SOLUTIONS = {
+            AMINO_ACID: { conc: 0.065, kcal_per_g: 4 }, 
+            LIPID: { conc: 0.20, kcal_per_g: 9 },      
+            DEXTROSE_10: { conc: 0.10, kcal_per_g: 3.4 },
+            DEXTROSE_30: { conc: 0.30, kcal_per_g: 3.4 }
+        };
+
+        const ELECTROLYTES = {
+            NA_CL: { mEq_per_ml: 1.7 }, 
+            K_CL: { mEq_per_ml: 1.3 },  
+            CA_GLUCONATE: { mEq_per_ml: 0.45 }, 
+            PHOSPHORUS: { mmol_per_ml: 0.66, mEqNa_per_ml: 1.33 } 
+        };
+
+        const CONVERSIONS = {
+            MG_NA_TO_MEQ: 23,
+            MG_K_TO_MEQ: 39.1,
+            MG_CA_TO_MEQ: 20,
+            MG_P_TO_MMOL: 31
+        };
+
+        const MILK_TYPES = {
+            HM_PRE: { protein: 1.05, kcal: 67, lipid: 3.9, dextrose: 7.2, na_mg: 18, k_mg: 52, ca_mg: 28, p_mg: 14, absorption_rate: 0.70 },
+            HM_TERM: { protein: 1.4, kcal: 67, lipid: 3.9, dextrose: 6.6, na_mg: 24.8, k_mg: 57, ca_mg: 24.8, p_mg: 12.8, absorption_rate: 0.70 },
+            S1: { protein: 1.05, kcal: 68, lipid: 3.6, dextrose: 0, na_mg: 16.9, k_mg: 84.5, ca_mg: 53.3, p_mg: 35.1, absorption_rate: 0.60 },
+            SN: { protein: 1.9, kcal: 74, lipid: 4.1, dextrose: 0, na_mg: 25, k_mg: 106, ca_mg: 78, p_mg: 46, absorption_rate: 0.60 },
+            STP: { protein: 1.9, kcal: 68, lipid: 3.4, dextrose: 0, na_mg: 32, k_mg: 83, ca_mg: 77, p_mg: 53, absorption_rate: 0.60 },
+            SDB: { protein: 2.4, kcal: 81.2, lipid: (5.43 / 123) * 100, dextrose: 0, na_mg: 34.96, k_mg: 104.88, ca_mg: 146.34, p_mg: 81.30, absorption_rate: 0.60 } 
+        };
+
+        const SAFETY_LIMITS = {
+            MAX_GIR: 12,
+            MAX_LIPID_G_PER_KG: 4.0,
+            MAX_PROTEIN_G_PER_KG_PRETERM: 3.5,
+            MAX_PROTEIN_G_PER_KG_TERM: 3.0,
+            MAX_AA_CONC_PERIPHERAL: 0.02, // 2% Safety Limit
+            MAX_DEX_CONC_PERIPHERAL: 0.125, 
+            MAX_DEX_CONC_CENTRAL: 0.25,   
+            EN_STOP_PN_THRESHOLD: 100
+        };
+
+        // --- DOM ELEMENTS ---
+        const btn = document.getElementById('calculateBtn');
+        const alertsContainer = document.getElementById('alertsContainer');
+
+        // Inputs
+        const inWeight = document.getElementById('weight');
+        const inPatientType = document.getElementById('patientType');
+        const inIvLine = document.getElementById('ivLine');
+        const inTargetFluid = document.getElementById('targetFluid');
+        const inTargetEnergy = document.getElementById('targetEnergy');
+        const inTargetProtein = document.getElementById('targetProtein');
+        const inAutoAdjustProtein = document.getElementById('autoAdjustProtein'); 
+        const inAutoAdjustAA = document.getElementById('autoAdjustAA'); 
+        
+        // Lipid Control Elements
+        const selLipidMode = document.getElementById('lipidMode');
+        const divInputLipidTotal = document.getElementById('divInputLipidTotal');
+        const divInputLipidPN = document.getElementById('divInputLipidPN');
+        const inTargetLipid = document.getElementById('targetLipid'); 
+        const inFixedPnLipid = document.getElementById('fixedPnLipid'); 
+        const dispEnLipid = document.getElementById('dispEnLipid');
+        const lblDispCalculated = document.getElementById('lblDispCalculated');
+        const dispCalculatedLipid = document.getElementById('dispCalculatedLipid');
+
+        const inMilkType = document.getElementById('milkType');
+        const inEnVolume = document.getElementById('enVolume');
+        const inTargetNa = document.getElementById('targetNa');
+        const inTargetK = document.getElementById('targetK');
+        const inTargetCa = document.getElementById('targetCa');
+        const inTargetP = document.getElementById('targetP');
+
+        // Outputs 
+        const resTotalFluid = document.getElementById('resTotalFluid');
+        const resTotalEnergy = document.getElementById('resTotalEnergy');
+        const resTotalProtein = document.getElementById('resTotalProtein');
+        const resTotalLipid = document.getElementById('resTotalLipid');
+        const resGIR = document.getElementById('resGIR');
+        const resDextroseConc = document.getElementById('resDextroseConc');
+        const resAAConc = document.getElementById('resAAConc');
+        const resPnTotalVolume = document.getElementById('resPnTotalVolume');
+        const resAminoAcidML = document.getElementById('resAminoAcidML');
+        const resDextrose10ML = document.getElementById('resDextrose10ML');
+        const resDextrose30ML = document.getElementById('resDextrose30ML');
+        const resNaML = document.getElementById('resNaML');
+        const resKML = document.getElementById('resKML');
+        const resCaML = document.getElementById('resCaML');
+        const resPML = document.getElementById('resPML');
+        const resLipidML_sep = document.getElementById('resLipidML_sep');
+        const resRateSolution = document.getElementById('resRateSolution');
+        const resRateLipid = document.getElementById('resRateLipid');
+        
+        // Summary Table Elements
+        const sumEnKcal = document.getElementById('sumEnKcal'); const sumPnKcal = document.getElementById('sumPnKcal'); const sumTotalKcal = document.getElementById('sumTotalKcal');
+        const sumEnProtein = document.getElementById('sumEnProtein'); const sumPnProtein = document.getElementById('sumPnProtein'); const sumTotalProtein = document.getElementById('sumTotalProtein');
+        const sumEnLipid = document.getElementById('sumEnLipid'); const sumPnLipid = document.getElementById('sumPnLipid'); const sumTotalLipid_g = document.getElementById('sumTotalLipid_g');
+        const sumEnDextrose = document.getElementById('sumEnDextrose'); const sumPnDextrose = document.getElementById('sumPnDextrose'); const sumTotalDextrose = document.getElementById('sumTotalDextrose');
+        const sumEnRatio = document.getElementById('sumEnRatio'); const sumPnRatio = document.getElementById('sumPnRatio'); const sumTotalRatio = document.getElementById('sumTotalRatio');
+        const sumEnNa = document.getElementById('sumEnNa'); const sumPnNa = document.getElementById('sumPnNa'); const sumTotalNa = document.getElementById('sumTotalNa');
+        const sumEnK = document.getElementById('sumEnK'); const sumPnK = document.getElementById('sumPnK'); const sumTotalK = document.getElementById('sumTotalK');
+        const sumEnCa = document.getElementById('sumEnCa'); const sumPnCa = document.getElementById('sumPnCa'); const sumTotalCa = document.getElementById('sumTotalCa');
+        const sumEnP = document.getElementById('sumEnP'); const sumPnP = document.getElementById('sumPnP'); const sumTotalP = document.getElementById('sumTotalP');
+
+        // --- EVENT LISTENERS ---
+        selLipidMode.addEventListener('change', toggleLipidInputs);
+        btn.addEventListener('click', calculateNutrition);
+        document.querySelectorAll('input, select').forEach(item => {
+            item.addEventListener('change', calculateNutrition);
+            item.addEventListener('input', calculateNutrition); 
+        });
+
+        function toggleLipidInputs() {
+            const mode = selLipidMode.value;
+            if (mode === 'target_total') {
+                divInputLipidTotal.classList.remove('hidden');
+                divInputLipidPN.classList.add('hidden');
+                lblDispCalculated.textContent = 'PN (Dịch pha) cần:';
+            } else {
+                divInputLipidTotal.classList.add('hidden');
+                divInputLipidPN.classList.remove('hidden');
+                lblDispCalculated.textContent = 'Tổng cộng sẽ là:';
+            }
+            calculateNutrition();
+        }
+
+        // --- LOGIC TÍNH TOÁN ---
+        function calculateNutrition() {
+            let alerts = [];
+            const weight = parseFloat(inWeight.value) || 0;
+            if (weight <= 0) {
+                updateAlerts([{ type: 'danger', message: 'Cân nặng phải > 0.' }]);
+                return;
+            }
+
+            const patientType = inPatientType.value;
+            const ivLine = inIvLine.value;
+            const milkType = MILK_TYPES[inMilkType.value];
+
+            // Goals
+            const targetFluid_kg = parseFloat(inTargetFluid.value) || 0;
+            const targetEnergy_kg = parseFloat(inTargetEnergy.value) || 0;
+            let targetProtein_kg = parseFloat(inTargetProtein.value) || 0;
+            
+            // --- AUTO ADJUST PROTEIN (INPUT CHECK) ---
+            if (inAutoAdjustProtein.checked) {
+                const max_protein_ratio_limit = targetEnergy_kg / 29;
+                if (targetProtein_kg > max_protein_ratio_limit) {
+                    alerts.push({ type: 'info', message: `⚠️ Đã tự động giảm Protein từ ${targetProtein_kg.toFixed(2)} xuống ${max_protein_ratio_limit.toFixed(2)} g/kg (theo Năng lượng MỤC TIÊU) để đảm bảo NPE/Pro ≥ 25.` });
+                    targetProtein_kg = max_protein_ratio_limit;
+                }
+            }
+
+            // Goals - Lipid Logic
+            const lipidMode = selLipidMode.value;
+            let targetLipid_kg_total = 0;
+            let pn_lipid_kg_req = 0;
+
+            // EN Basics
+            const enVolume_kg = parseFloat(inEnVolume.value) || 0;
+            const en_protein_g_kg = (milkType.protein / 100) * enVolume_kg;
+            const en_kcal_kg = (milkType.kcal / 100) * enVolume_kg;
+            const en_lipid_g_kg = (milkType.lipid / 100) * enVolume_kg;
+            const en_dextrose_g_kg = (milkType.dextrose ? milkType.dextrose : 0) / 100 * enVolume_kg;
+            const en_npe_kcal = en_kcal_kg - (en_protein_g_kg * 4); // New calc for Ratio check later
+
+            // Handle Lipid Calculation Mode
+            if (lipidMode === 'target_total') {
+                targetLipid_kg_total = parseFloat(inTargetLipid.value) || 0;
+                pn_lipid_kg_req = targetLipid_kg_total - en_lipid_g_kg;
+                if (pn_lipid_kg_req < 0) pn_lipid_kg_req = 0;
+            } else {
+                pn_lipid_kg_req = parseFloat(inFixedPnLipid.value) || 0;
+                targetLipid_kg_total = pn_lipid_kg_req + en_lipid_g_kg;
+            }
+
+            // Update Lipid Display Info
+            dispEnLipid.textContent = `${en_lipid_g_kg.toFixed(2)} g/kg`;
+            if (lipidMode === 'target_total') {
+                dispCalculatedLipid.textContent = `${pn_lipid_kg_req.toFixed(2)} g/kg`;
+            } else {
+                dispCalculatedLipid.textContent = `${targetLipid_kg_total.toFixed(2)} g/kg`;
+            }
+            
+            // --- CALC PRELIMINARY VOLUMES ---
+            let pn_volume_ml_kg = targetFluid_kg - enVolume_kg;
+            if (pn_volume_ml_kg < 0) pn_volume_ml_kg = 0;
+            const total_iv_fluid_ml = pn_volume_ml_kg * weight;
+            const pn_lipid_g_total = pn_lipid_kg_req * weight;
+            const lipid_ml = pn_lipid_g_total / STOCK_SOLUTIONS.LIPID.conc;
+            const pn_lipid_kcal = pn_lipid_g_total * STOCK_SOLUTIONS.LIPID.kcal_per_g;
+            let pn_solution_volume_ml = total_iv_fluid_ml - lipid_ml;
+            if (pn_solution_volume_ml < 0) pn_solution_volume_ml = 0;
+
+            // --- PROTEIN CALCULATION (Initial) ---
+            let pn_protein_g_kg = Math.max(0, targetProtein_kg - en_protein_g_kg);
+            let pn_protein_g_total = pn_protein_g_kg * weight;
+
+            // --- AUTO ADJUST PROTEIN STEPS (Constraint Checks) ---
+
+            // Priority 1: AA Concentration Safety (Peripheral)
+            if (inAutoAdjustAA.checked && ivLine === 'peripheral' && pn_solution_volume_ml > 0) {
+                const current_aa_conc = pn_protein_g_total / pn_solution_volume_ml;
+                
+                if (current_aa_conc > SAFETY_LIMITS.MAX_AA_CONC_PERIPHERAL) {
+                    const max_protein_g_by_conc = pn_solution_volume_ml * SAFETY_LIMITS.MAX_AA_CONC_PERIPHERAL;
+                    const max_protein_kg_by_conc = (max_protein_g_by_conc / weight) + en_protein_g_kg;
+
+                    alerts.push({ type: 'warning', message: `⚠️ Đã tự động giảm Protein xuống ${max_protein_kg_by_conc.toFixed(2)} g/kg để đảm bảo nồng độ AA ≤ 2% (Ngoại vi).` });
+                    pn_protein_g_total = max_protein_g_by_conc;
+                }
+            }
+            
+            // Finalize Protein (Pre-Ratio Check)
+            let amino_acid_ml = pn_protein_g_total / STOCK_SOLUTIONS.AMINO_ACID.conc;
+            let pn_protein_kcal = pn_protein_g_total * STOCK_SOLUTIONS.AMINO_ACID.kcal_per_g;
+
+            // Safety Checks (Protein & Lipid - Display only)
+            const max_protein_limit = (patientType === 'preterm') ? SAFETY_LIMITS.MAX_PROTEIN_G_PER_KG_PRETERM : SAFETY_LIMITS.MAX_PROTEIN_G_PER_KG_TERM;
+            if ((pn_protein_g_total/weight + en_protein_g_kg) > max_protein_limit) {
+                alerts.push({ type: 'warning', message: `Protein TỔNG vượt quá giới hạn khuyến nghị.` });
+            }
+            if (targetLipid_kg_total > SAFETY_LIMITS.MAX_LIPID_G_PER_KG) {
+                 alerts.push({ type: 'danger', message: `Lipid TỔNG vượt quá giới hạn.` });
+            }
+
+            // Electrolytes Goals & EN Contribution
+            const targetNa_kg = parseFloat(inTargetNa.value) || 0;
+            const targetK_kg = parseFloat(inTargetK.value) || 0;
+            const targetCa_kg = parseFloat(inTargetCa.value) || 0;
+            const targetP_kg = parseFloat(inTargetP.value) || 0;
+
+            const en_na_mEq_kg = (milkType.na_mg / 100) * enVolume_kg / CONVERSIONS.MG_NA_TO_MEQ;
+            const en_k_mEq_kg = (milkType.k_mg / 100) * enVolume_kg / CONVERSIONS.MG_K_TO_MEQ;
+            const en_ca_mEq_kg = ((milkType.ca_mg / 100) * enVolume_kg * milkType.absorption_rate) / CONVERSIONS.MG_CA_TO_MEQ;
+            const en_p_mmol_kg = ((milkType.p_mg / 100) * enVolume_kg * milkType.absorption_rate) / CONVERSIONS.MG_P_TO_MMOL;
+
+            // --- PN ELECTROLYTES ---
+            let pn_targetNa_kg = Math.max(0, targetNa_kg - en_na_mEq_kg);
+            let pn_targetK_kg = Math.max(0, targetK_kg - en_k_mEq_kg);
+            let pn_targetCa_kg = Math.max(0, targetCa_kg - en_ca_mEq_kg);
+            let pn_targetP_kg = Math.max(0, targetP_kg - en_p_mmol_kg);
+
+            const p_ml = (pn_targetP_kg * weight) / ELECTROLYTES.PHOSPHORUS.mmol_per_ml;
+            const na_from_p_mEq = p_ml * ELECTROLYTES.PHOSPHORUS.mEqNa_per_ml;
+            const na_needed_from_nacl_mEq = Math.max(0, (pn_targetNa_kg * weight) - na_from_p_mEq);
+            const na_ml = na_needed_from_nacl_mEq / ELECTROLYTES.NA_CL.mEq_per_ml;
+            const k_ml = (pn_targetK_kg * weight) / ELECTROLYTES.K_CL.mEq_per_ml;
+            const ca_ml = (pn_targetCa_kg * weight) / ELECTROLYTES.CA_GLUCONATE.mEq_per_ml;
+
+            // --- ENERGY & DEXTROSE (Initial) ---
+            const target_total_kcal = targetEnergy_kg * weight;
+            const en_total_kcal = en_kcal_kg * weight;
+            
+            const target_pn_dextrose_kcal = Math.max(0, (target_total_kcal - en_total_kcal - pn_protein_kcal - pn_lipid_kcal));
+            let pn_dextrose_g_req = target_pn_dextrose_kcal / STOCK_SOLUTIONS.DEXTROSE_10.kcal_per_g;
+
+            // Dextrose Safety Checks (GIR & Conc)
+            const max_g_by_gir = (SAFETY_LIMITS.MAX_GIR * weight * 1440) / 1000;
+            const max_dex_conc = (ivLine === 'peripheral') ? SAFETY_LIMITS.MAX_DEX_CONC_PERIPHERAL : SAFETY_LIMITS.MAX_DEX_CONC_CENTRAL;
+            const max_g_by_conc = pn_solution_volume_ml * max_dex_conc;
+
+            let pn_dextrose_g_safe = pn_dextrose_g_req;
+            if (pn_dextrose_g_safe > max_g_by_gir) {
+                alerts.push({ type: 'danger', message: `GIR quá cao (yêu cầu ${pn_dextrose_g_req.toFixed(1)}g). Đã giảm xuống giới hạn GIR.` });
+                pn_dextrose_g_safe = max_g_by_gir;
+            }
+            if (pn_dextrose_g_safe > max_g_by_conc) {
+                alerts.push({ type: 'danger', message: `Nồng độ Dextrose quá cao. Đã giảm xuống giới hạn an toàn.` });
+                pn_dextrose_g_safe = max_g_by_conc;
+            }
+
+            // --- PRIORITY 3: FINAL PROTEIN ADJUSTMENT (POST-DEXTROSE LIMIT) ---
+            if (inAutoAdjustProtein.checked) {
+                // Determine MAX NPE Achievable
+                const achieved_pn_dextrose_kcal_temp = pn_dextrose_g_safe * STOCK_SOLUTIONS.DEXTROSE_10.kcal_per_g;
+                const total_npe_kcal_achieved = (en_npe_kcal * weight) + achieved_pn_dextrose_kcal_temp + pn_lipid_kcal;
+                
+                // Current Total Protein
+                const current_total_protein_g = (en_protein_g_kg * weight) + pn_protein_g_total;
+                
+                if (current_total_protein_g > 0) {
+                    const ratio = total_npe_kcal_achieved / current_total_protein_g;
+                    if (ratio < 25) {
+                        // Ratio violation! We must reduce Protein because NPE cannot increase further.
+                        const max_allowed_protein_g = total_npe_kcal_achieved / 25;
+                        const new_pn_protein_g = Math.max(0, max_allowed_protein_g - (en_protein_g_kg * weight));
+                        
+                        alerts.push({ type: 'warning', message: `⚠️ Dextrose/Lipid bị giới hạn nên NPE không đủ. Đã tự động giảm Protein (PN) còn ${(new_pn_protein_g/weight).toFixed(2)} g/kg để giữ tỷ lệ NPE/Pro = 25.` });
+                        
+                        // Apply final reduction
+                        pn_protein_g_total = new_pn_protein_g;
+                        amino_acid_ml = pn_protein_g_total / STOCK_SOLUTIONS.AMINO_ACID.conc;
+                        pn_protein_kcal = pn_protein_g_total * STOCK_SOLUTIONS.AMINO_ACID.kcal_per_g;
+                    }
+                }
+            }
+
+            // 7. Calculate D10/D30 split (With finalized AA volume)
+            let d10_ml = 0, d30_ml = 0;
+            const non_dextrose_vol = amino_acid_ml + na_ml + k_ml + ca_ml + p_ml;
+            const available_vol_dex = pn_solution_volume_ml - non_dextrose_vol;
+
+            if (available_vol_dex > 0 && pn_dextrose_g_safe > 0) {
+                d30_ml = (pn_dextrose_g_safe - (0.10 * available_vol_dex)) / 0.20;
+                if (d30_ml < 0) { d30_ml = 0; d10_ml = available_vol_dex; }
+                else if (d30_ml > available_vol_dex) { d30_ml = available_vol_dex; d10_ml = 0; }
+                else { d10_ml = available_vol_dex - d30_ml; }
+            } else if (available_vol_dex < 0) {
+                 alerts.push({ type: 'danger', message: 'Thể tích Amino Acid và Điện giải đã vượt quá tổng dịch pha. Không thể thêm Dextrose.' });
+            }
+
+            const achieved_pn_dextrose_g = (d10_ml * 0.1) + (d30_ml * 0.3);
+
+            // --- FINAL AA CONCENTRATION CHECK (Display) ---
+            let aa_concentration = 0;
+            if (pn_solution_volume_ml > 0) {
+                aa_concentration = pn_protein_g_total / pn_solution_volume_ml;
+            }
+            if (aa_concentration > SAFETY_LIMITS.MAX_AA_CONC_PERIPHERAL && !inAutoAdjustAA.checked && ivLine === 'peripheral') {
+                 alerts.push({ type: 'danger', message: `Nồng độ AA ${(aa_concentration * 100).toFixed(1)}% (> 2%). Nguy cơ viêm tĩnh mạch!` });
+            }
+            
+            // --- SUMMARY CALCULATIONS ---
+            const achieved_pn_kcal = (achieved_pn_dextrose_g * 3.4) + pn_protein_kcal + pn_lipid_kcal;
+            const achieved_total_kcal = en_total_kcal + achieved_pn_kcal;
+            
+            const total_protein_g = (en_protein_g_kg * weight) + pn_protein_g_total;
+            const total_lipid_g = (en_lipid_g_kg * weight) + pn_lipid_g_total;
+            
+            const gir = (achieved_pn_dextrose_g * 1000) / (weight * 1440);
+            const dex_conc = (pn_solution_volume_ml > 0) ? (achieved_pn_dextrose_g / pn_solution_volume_ml) : 0;
+
+            // Ratios
+            const en_ratio = (en_protein_g_kg > 0) ? (en_npe_kcal * weight) / (en_protein_g_kg * weight) : 0;
+            
+            const pn_npe_kcal = (achieved_pn_dextrose_g * 3.4) + pn_lipid_kcal;
+            const pn_ratio = (pn_protein_g_total > 0) ? pn_npe_kcal / pn_protein_g_total : 0;
+
+            const total_npe_kcal_final = (en_npe_kcal * weight) + pn_npe_kcal;
+            const total_ratio = (total_protein_g > 0) ? total_npe_kcal_final / total_protein_g : 0;
+
+            // Final Lytes
+            const ach_pn_na = (na_needed_from_nacl_mEq + na_from_p_mEq) / weight;
+            const ach_pn_k = (k_ml * ELECTROLYTES.K_CL.mEq_per_ml) / weight;
+            const ach_pn_ca = (ca_ml * ELECTROLYTES.CA_GLUCONATE.mEq_per_ml) / weight;
+            const ach_pn_p = (p_ml * ELECTROLYTES.PHOSPHORUS.mmol_per_ml) / weight;
+
+            // --- RENDER ---
+            // Summary
+            resTotalFluid.textContent = `${(targetFluid_kg).toFixed(0)} ml/kg/ngày`;
+            resTotalEnergy.textContent = `${(achieved_total_kcal/weight).toFixed(0)} kcal/kg/ngày`;
+            resTotalProtein.textContent = `${(total_protein_g/weight).toFixed(1)} g/kg/ngày`;
+            resTotalLipid.textContent = `${(total_lipid_g/weight).toFixed(1)} g/kg/ngày`;
+            resGIR.textContent = `${gir.toFixed(1)} mg/kg/phút`;
+            resDextroseConc.textContent = `${(dex_conc * 100).toFixed(1)} %`;
+            resAAConc.textContent = `${(aa_concentration * 100).toFixed(1)} %`;
+
+            // PN Recipe
+            resPnTotalVolume.textContent = `${roundToTen(pn_solution_volume_ml + lipid_ml - lipid_ml).toFixed(1)} ml`; // Just Non-Lipid vol
+            resAminoAcidML.textContent = `${roundToTen(amino_acid_ml).toFixed(1)} ml`;
+            resDextrose10ML.textContent = `${roundToTen(d10_ml).toFixed(1)} ml`;
+            resDextrose30ML.textContent = `${roundToTen(d30_ml).toFixed(1)} ml`;
+            resNaML.textContent = `${roundToHalf(na_ml).toFixed(1)} ml`;
+            resKML.textContent = `${roundToHalf(k_ml).toFixed(1)} ml`;
+            resCaML.textContent = `${roundToHalf(ca_ml).toFixed(1)} ml`;
+            resPML.textContent = `${roundToHalf(p_ml).toFixed(1)} ml`;
+            resLipidML_sep.textContent = `${roundToUnit(lipid_ml).toFixed(1)} ml`;
+
+            // Rates
+            const vol_rounded = roundToTen(d10_ml) + roundToTen(d30_ml) + roundToTen(amino_acid_ml) + roundToHalf(na_ml) + roundToHalf(k_ml) + roundToHalf(ca_ml) + roundToHalf(p_ml);
+            resRateSolution.textContent = `${Math.round(vol_rounded/24)} ml/giờ`;
+            resRateLipid.textContent = `${Math.round(roundToUnit(lipid_ml)/24)} ml/giờ`;
+
+            // Detailed Table
+            sumEnKcal.textContent = en_kcal_kg.toFixed(0);
+            sumPnKcal.textContent = (achieved_pn_kcal/weight).toFixed(0);
+            sumTotalKcal.textContent = (achieved_total_kcal/weight).toFixed(0);
+
+            sumEnProtein.textContent = en_protein_g_kg.toFixed(1);
+            sumPnProtein.textContent = (pn_protein_g_total/weight).toFixed(1);
+            sumTotalProtein.textContent = (total_protein_g/weight).toFixed(1);
+
+            sumEnLipid.textContent = en_lipid_g_kg.toFixed(1);
+            sumPnLipid.textContent = (pn_lipid_g_total/weight).toFixed(1);
+            sumTotalLipid_g.textContent = (total_lipid_g/weight).toFixed(1);
+
+            sumEnDextrose.textContent = en_dextrose_g_kg > 0 ? en_dextrose_g_kg.toFixed(1) : '-';
+            sumPnDextrose.textContent = (achieved_pn_dextrose_g/weight).toFixed(1);
+            sumTotalDextrose.textContent = ((achieved_pn_dextrose_g/weight) + en_dextrose_g_kg).toFixed(1);
+
+            sumEnRatio.textContent = en_ratio.toFixed(0);
+            sumPnRatio.textContent = pn_ratio.toFixed(0);
+            sumTotalRatio.textContent = total_ratio.toFixed(0);
+
+            sumEnNa.textContent = en_na_mEq_kg.toFixed(1); sumPnNa.textContent = ach_pn_na.toFixed(1); sumTotalNa.textContent = (en_na_mEq_kg + ach_pn_na).toFixed(1);
+            sumEnK.textContent = en_k_mEq_kg.toFixed(1); sumPnK.textContent = ach_pn_k.toFixed(1); sumTotalK.textContent = (en_k_mEq_kg + ach_pn_k).toFixed(1);
+            sumEnCa.textContent = en_ca_mEq_kg.toFixed(1); sumPnCa.textContent = ach_pn_ca.toFixed(1); sumTotalCa.textContent = (en_ca_mEq_kg + ach_pn_ca).toFixed(1);
+            sumEnP.textContent = en_p_mmol_kg.toFixed(1); sumPnP.textContent = ach_pn_p.toFixed(1); sumTotalP.textContent = (en_p_mmol_kg + ach_pn_p).toFixed(1);
+
+            updateAlerts(alerts);
+        }
+
+        // Helpers
+        function roundToUnit(value) { return Math.round(value); }
+        function roundToTen(value) { return Math.round(value / 10) * 10; }
+        function roundToHalf(value) { return Math.round(value * 2) / 2; }
+        function updateAlerts(alerts) {
+            alertsContainer.innerHTML = '';
+            if (alerts.length === 0) {
+                alertsContainer.innerHTML = '<p class="text-gray-500">Chưa có cảnh báo.</p>'; return;
+            }
+            alerts.forEach(alert => {
+                let color = alert.type === 'danger' ? 'red' : (alert.type === 'warning' ? 'yellow' : 'blue');
+                alertsContainer.innerHTML += `<div class="bg-${color}-100 border-l-4 border-${color}-500 text-${color}-700 p-2 rounded mb-2 text-sm">${alert.message}</div>`;
+            });
+        }
+
+        // Init
+        toggleLipidInputs();
+    </script>
+</body>
+</html>
